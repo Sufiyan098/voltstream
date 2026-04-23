@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoltStream | Enterprise Billing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js for 3D Animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="overflow-x-hidden">
+    <!-- 3D Canvas Background -->
+    <div id="canvas-container"></div>
+
+    <div class="relative z-10 p-4 md:p-8">
+        <div class="max-w-6xl mx-auto">
+            <!-- Header -->
+            <header class="glass-dark p-6 mb-8 flex justify-between items-center">
+                <h1 class="text-3xl font-bold tracking-tighter text-white">
+                    <span class="text-blue-500"><i class="fas fa-bolt"></i> VOLT</span>STREAM
+                </h1>
+                <div class="flex gap-6 items-center">
+                    <nav class="hidden md:flex gap-6 text-sm font-bold tracking-widest uppercase">
+                        <a href="dashboard.html" class="text-blue-500 border-b-2 border-blue-500">Dashboard</a>
+                        <a href="reports.html" class="text-gray-400 hover:text-white transition-colors">Reports</a>
+                        <a href="security.html" class="text-gray-400 hover:text-white transition-colors">Security</a>
+                    </nav>
+                    <button onclick="showModal('addCustomerModal')" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-sm font-black uppercase tracking-tighter transition-all">
+                        + New Record
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Stats -->
+            <section id="dashboard" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="glass-dark p-8 border-l-4 border-blue-600">
+                    <p class="text-xs uppercase tracking-[0.2em] text-gray-500 mb-2">Total Managed Revenue</p>
+                    <h2 id="totalRevenue" class="text-4xl font-black text-white">$0.00</h2>
+                </div>
+                <div class="glass-dark p-8 border-l-4 border-purple-600">
+                    <p class="text-xs uppercase tracking-[0.2em] text-gray-500 mb-2">Active Endpoints</p>
+                    <h2 id="activeCustomers" class="text-4xl font-black text-white">0</h2>
+                </div>
+                <div class="glass-dark p-8 border-l-4 border-red-600">
+                    <p class="text-xs uppercase tracking-[0.2em] text-gray-500 mb-2">Pending Transactions</p>
+                    <h2 id="pendingPayments" class="text-4xl font-black text-white">0</h2>
+                </div>
+            </section>
+
+            <!-- Records Table -->
+            <section id="records" class="glass-dark overflow-hidden">
+                <div class="p-6 border-b border-white/5 flex justify-between items-center bg-black/40">
+                    <h3 class="text-lg font-black uppercase tracking-widest text-white">System Logs / Billing</h3>
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-600"></i>
+                        <input type="text" id="searchInput" placeholder="SEARCH DATABASE..." class="bg-black/50 border border-white/10 pl-10 pr-4 py-2 text-xs font-mono tracking-widest rounded-none outline-none w-64 focus:border-blue-500 transition-all">
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-white/5 uppercase text-[10px] font-black tracking-[0.3em] text-gray-500">
+                            <tr>
+                                <th class="px-6 py-5">ID_NODE</th>
+                                <th class="px-6 py-5">IDENTIFIER</th>
+                                <th class="px-6 py-5">PERIOD</th>
+                                <th class="px-6 py-5">LOAD (kWh)</th>
+                                <th class="px-6 py-5">TOTAL_VAL</th>
+                                <th class="px-6 py-5">STATUS</th>
+                                <th class="px-6 py-5">CMD</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billingTableBody" class="text-sm font-mono tracking-tight text-gray-300">
+                            <!-- Injected by script.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="addCustomerModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden flex items-center justify-center z-50 p-4">
+        <div class="glass-dark w-full max-w-lg p-10 border border-blue-500/30">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-black uppercase tracking-tighter text-white">Initialize New Bill</h2>
+                <button onclick="hideModal('addCustomerModal')" class="text-gray-500 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="addCustomerForm" class="space-y-6">
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-widest mb-2 text-gray-500 font-bold">Node ID</label>
+                        <input type="number" name="id" required class="w-full bg-black/50 border border-white/10 p-3 text-white outline-none focus:border-blue-500 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-widest mb-2 text-gray-500 font-bold">Billing Month</label>
+                        <select name="month" class="w-full bg-black/50 border border-white/10 p-3 text-white outline-none focus:border-blue-500 font-mono">
+                            <option>JAN</option><option>FEB</option><option>MAR</option>
+                            <option>APR</option><option>MAY</option><option>JUN</option>
+                            <option>JUL</option><option>AUG</option><option>SEP</option>
+                            <option>OCT</option><option>NOV</option><option>DEC</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-widest mb-2 text-gray-500 font-bold">Client Name</label>
+                    <input type="text" name="name" required class="w-full bg-black/50 border border-white/10 p-3 text-white outline-none focus:border-blue-500 font-mono">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-widest mb-2 text-gray-500 font-bold">Energy Load (Units)</label>
+                    <input type="number" step="0.01" name="units" required class="w-full bg-black/50 border border-white/10 p-3 text-white outline-none focus:border-blue-500 font-mono">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-4 font-black uppercase tracking-widest transition-all">
+                    Execute Generation
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

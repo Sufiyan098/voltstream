@@ -1,0 +1,8 @@
+billingsystem.exe
+server.log
+billing_pro.dat
+*.o
+*.obj
+.vs/
+bin/
+obj/
